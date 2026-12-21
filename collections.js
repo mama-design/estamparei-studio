@@ -311,7 +311,7 @@ const collections = [
   },
   {
     "id": "safari",
-    "name": "Safári",
+    "name": "Safari",
     "desc": "Leão, girafa, zebra e elefante em tons neutros.",
     "image": "assets/colecoes/safari.webp",
     "width": 2160,
