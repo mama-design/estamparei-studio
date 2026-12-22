@@ -50,7 +50,7 @@ function renderArtSelection(picker) {
     box.querySelector('.art-change').onclick = () => openArtGallery(input.id);
   } else if (mode === 'exclusive') {
     const theme = document.getElementById('chosenTheme'), colors = document.getElementById('preferredColors');
-    box.innerHTML = `<div class="art-exclusive-fields"><strong>Vamos criar no seu tema.</strong><p>Conte sua ideia. Você pode completar os dados antes de enviar o pedido.</p><div class="art-exclusive-grid"><label for="${input.id}-theme">Tema<input id="${input.id}-theme" type="text" maxlength="200" placeholder="Ex.: princesas, futebol, flores…" value="${esc(theme.value)}" data-personalization="chosenTheme"></label><label for="${input.id}-colors">Cores<input id="${input.id}-colors" type="text" maxlength="200" placeholder="Ex.: azul, branco e amarelo" value="${esc(colors.value)}" data-personalization="preferredColors"></label></div></div>`;
+    box.innerHTML = `<div class="art-exclusive-fields"><strong>Vamos criar no seu tema.</strong><p>Conte sua ideia. Você pode completar os dados antes de enviar o pedido.</p><div class="art-exclusive-grid"><label for="${input.id}-theme">Tema<input id="${input.id}-theme" type="text" maxlength="200" placeholder="Ex.: princesas, futebol, flores…" value="${esc(theme.value)}" data-personalization="chosenTheme"></label><label for="${input.id}-colors">Cores<input id="${input.id}-colors" type="text" maxlength="200" placeholder="Ex.: azul, branco e amarelo" value="${esc(colors.value)}" data-personalization="preferredColors"></label></div><fieldset class="art-mascot-options"><legend>Quer incluir um mascote?</legend><div class="art-mascot-grid">${['Com mascote','Sem mascote'].map(value=>`<label><input type="radio" name="${input.id}-mascot" value="${value}" data-mascot-choice ${document.querySelector('input[name="mascote"]:checked')?.value===value?'checked':''}><span>${value}</span></label>`).join('')}</div></fieldset></div>`;
     box.querySelectorAll('[data-personalization]').forEach(field=>field.oninput=()=>{
       const target = document.getElementById(field.dataset.personalization);
       target.value = field.value;
@@ -97,14 +97,20 @@ function openArtGallery(inputId) {
   const picker = artPickers.get(inputId);
   if (!picker) return;
   const dialog = ensureArtGallery();
-  artGalleryState = {inputId,query:'',filter:'todos',preview:null,scroll:0};
-  dialog.innerHTML = `<header class="art-gallery-header"><div><p class="art-kicker">ENCONTRE SUA ESTAMPA</p><h2 id="artGalleryTitle">Qual combina com você?</h2><p>Escolha uma coleção para ver de perto e confirmar sua arte.</p></div><button type="button" class="art-gallery-close" aria-label="Fechar galeria de coleções">×</button></header><div class="art-gallery-search-area"><label class="art-gallery-search"><span class="sr-only">Buscar coleção por nome ou tema</span><input id="artGallerySearch" type="search" placeholder="Busque por flores, dinossauro, espaço…" autocomplete="off"></label><div class="art-style-filters" role="group" aria-label="Filtrar coleções por estilo">${artStyleGroups.map(([id,label])=>`<button type="button" data-art-filter="${id}" aria-pressed="${id==='todos'}">${label}</button>`).join('')}</div></div><div class="art-gallery-body"><p class="art-gallery-count" id="artGalleryCount" role="status"></p><div id="artGalleryGrid" class="art-gallery-grid"></div><p id="artGalleryEmpty" class="art-gallery-empty" hidden>Nenhuma coleção por aqui. Tente outro tema ou veja todas as estampas.</p></div>`;
+  artGalleryState = {inputId,query:'',filter:'todos',audience:'todos',preview:null,scroll:0};
+  dialog.innerHTML = `<header class="art-gallery-header"><div><p class="art-kicker">ENCONTRE SUA ESTAMPA</p><h2 id="artGalleryTitle">Qual combina com você?</h2><p>Escolha uma coleção para ver de perto e confirmar sua arte.</p></div><button type="button" class="art-gallery-close" aria-label="Fechar galeria de coleções">×</button></header><div class="art-gallery-search-area"><div class="art-audience-filters" role="group" aria-label="Filtrar coleções para meninas ou meninos">${[['todos','Todas'],['meninas','Meninas'],['meninos','Meninos']].map(([id,label])=>`<button type="button" data-art-audience="${id}" aria-pressed="${id==='todos'}">${label}</button>`).join('')}</div><label class="art-gallery-search"><span class="sr-only">Buscar coleção por nome ou tema</span><input id="artGallerySearch" type="search" placeholder="Busque por flores, dinossauro, espaço…" autocomplete="off"></label><div class="art-style-filters" role="group" aria-label="Filtrar coleções por estilo">${artStyleGroups.map(([id,label])=>`<button type="button" data-art-filter="${id}" aria-pressed="${id==='todos'}">${label}</button>`).join('')}</div></div><div class="art-gallery-body"><p class="art-gallery-count" id="artGalleryCount" role="status"></p><div id="artGalleryGrid" class="art-gallery-grid"></div><p id="artGalleryEmpty" class="art-gallery-empty" hidden>Nenhuma coleção por aqui. Tente outro tema ou veja todas as estampas.</p></div>`;
   dialog.querySelector('.art-gallery-close').onclick = () => dialog.close();
   dialog.querySelector('#artGallerySearch').oninput = event => {artGalleryState.query=event.target.value;renderArtGalleryGrid();};
   dialog.querySelector('.art-style-filters').onclick = event => {
     const button=event.target.closest('[data-art-filter]');if(!button)return;
     artGalleryState.filter=button.dataset.artFilter;
     dialog.querySelectorAll('[data-art-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    renderArtGalleryGrid();
+  };
+  dialog.querySelector('.art-audience-filters').onclick = event => {
+    const button=event.target.closest('[data-art-audience]');if(!button)return;
+    artGalleryState.audience=button.dataset.artAudience;
+    dialog.querySelectorAll('[data-art-audience]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
     renderArtGalleryGrid();
   };
   renderArtGalleryGrid();
@@ -114,12 +120,12 @@ function openArtGallery(inputId) {
 
 function renderArtGalleryGrid() {
   if(!artGalleryState)return;
-  const {query,filter,inputId}=artGalleryState;
+  const {query,filter,audience,inputId}=artGalleryState;
   const q=artNormalize(query).trim();
   const group=artStyleGroups.find(([id])=>id===filter);
   const list=collections.filter(c=>{
     const labels=artStyleGroups.filter(([, ,ids])=>ids.includes(c.id)).map(([,label])=>label).join(' ');
-    return (filter==='todos'||group[2].includes(c.id))&&artNormalize(`${c.name} ${c.desc} ${labels}`).includes(q);
+    return (audience==='todos'||c.audience===audience||c.audience==='unissex')&&(filter==='todos'||group[2].includes(c.id))&&artNormalize(`${c.name} ${c.desc} ${labels}`).includes(q);
   }).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR',{sensitivity:'base'}));
   const selected=artPickers.get(inputId).input.value;
   const grid=document.getElementById('artGalleryGrid');
@@ -150,3 +156,16 @@ function showArtPreview(collectionId) {
   body.querySelector('.art-confirm').onclick=()=>{setArtSelection(state.inputId,c.id);dialog.close();};
   body.querySelector('#artPreviewName').focus();
 }
+
+/* Keep the inline choices and final order form in sync. */
+document.addEventListener('input',event=>{
+  const field=event.target;
+  if(field.matches('[data-mascot-choice]')){
+    const target=Array.from(document.querySelectorAll('input[name="mascote"]')).find(radio=>radio.value===field.value);
+    if(target){target.checked=true;target.dispatchEvent(new Event('input',{bubbles:true}));}
+  } else if(field.matches('input[name="mascote"]')){
+    document.querySelectorAll('[data-mascot-choice]').forEach(radio=>{radio.checked=radio.value===field.value;});
+  } else if(field.id==='chosenTheme'||field.id==='preferredColors'){
+    document.querySelectorAll('[data-personalization="'+field.id+'"]').forEach(other=>{other.value=field.value;});
+  }
+});
