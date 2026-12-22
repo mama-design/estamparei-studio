@@ -12,7 +12,8 @@
     if (loaded.length !== rows.length) return;
     collections.splice(0, collections.length, ...loaded.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR',{sensitivity:'base'})));
     renderCollections();
-    renderNotebooks();
+    refreshArtPickers();
   } catch { /* Keep the bundled catalog available during outages. */ }
 })();
+
 
