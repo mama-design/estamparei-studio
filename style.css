@@ -89,3 +89,5 @@
 
 /* Detail crops for collection covers, consistent on desktop and mobile. */
 .collection-summary>.collection-pattern.collection-pattern-close{background-size:var(--pattern-zoom,500%) auto;background-position:center}
+
+.delivery-options{min-width:0;border:1px solid var(--line);border-radius:16px;padding:20px;margin:24px 0}.delivery-options legend{font-weight:800;font-size:21px;padding:0 8px}.delivery-options label{display:block;margin-top:16px}.delivery-options .catalog-note{margin-top:12px}.delivery-options select{width:100%;min-height:48px}.delivery-options #shippingDestinationFields{margin-top:16px}@media(max-width:600px){.delivery-options{padding:16px;margin:20px 0}}
