@@ -13,9 +13,9 @@ const products=[
 ];
 const labelUses=['lápis, canetinhas e canetas','cadernos, livros e pastas','cola, borracha e apontador','régua, tesoura e pincéis','garrafinha, copos e potes'];
 const kitProducts=[
-{id:'kit-essencial',name:'Kit Essencial',short:'Essencial',tagline:'o básico bem resolvido',total:92,counts:[40,10,15,23,4],vinyl:'4 redondas',sheets:2,price:4190,previous:5180,saving:990,tone:'yellow'},
-{id:'kit-completo',name:'Kit Completo',short:'Completo',tagline:'para o ano letivo',total:152,counts:[65,10,30,40,7],vinyl:'3 redondas + 4 quadradas',sheets:3,price:6290,previous:7770,saving:1480,tone:'teal'},
-{id:'kit-super',name:'Kit Super',short:'Super',tagline:'com bastante reposição',total:185,counts:[85,20,40,30,10],vinyl:'6 redondas + 4 quadradas',sheets:4,price:8290,previous:10360,saving:2070,tone:'orange'}
+{id:'kit-essencial',name:'Kit Essencial',short:'Essencial',tagline:'o básico bem resolvido',total:82,counts:[40,10,13,15,4],vinyl:'4 redondas',sheets:3,price:4190,previous:7770,saving:3580,tone:'yellow'},
+{id:'kit-completo',name:'Kit Completo',short:'Completo',tagline:'para o ano letivo',total:142,counts:[70,10,30,25,7],vinyl:'3 redondas + 4 quadradas',sheets:4,price:6290,previous:10360,saving:4070,tone:'teal'},
+{id:'kit-super',name:'Kit Super',short:'Super',tagline:'com bastante reposição',total:170,counts:[85,15,30,30,10],vinyl:'6 redondas + 4 quadradas',sheets:5,price:8290,previous:12950,saving:4660,tone:'orange'}
 ].map(p=>({...p,cat:'Etiquetas',bundle:true,desc:`${p.total} etiquetas em diferentes formatos, com vinil incluso.`,detail:'Escolha uma criação exclusiva no tema da criança ou uma das coleções prontas.'}));
 const sheetProducts=[
 {id:'folha-lapis',name:'Folha 1 · Só lápis',short:'Só lápis',number:1,tone:'yellow',composition:[['40','volta no lápis','lápis, canetinhas e canetas']],desc:'40 etiquetas para volta no lápis, canetinhas e canetas.'},
